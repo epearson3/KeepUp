@@ -30,9 +30,9 @@ Point out what he did well, too. Give at most 3 to 5 suggestions at a time, most
 
 ## End of every session
 
-- Ask Evan 2 or 3 quick questions about what he just built (why, not just what).
+- Ask Evan 2 or 3 quick questions about what he just built (why, not just what). Keep asking clarification questions during the session too, not only at the end.
 - Remind him to commit with a clear message and push.
-- Suggest a short entry for `docs/LEARNING-LOG.md` (he writes it in his own words).
+- Update `docs/LEARNING-LOG.md` for him: add or extend today's entry (date heading, Worked on, Learned, Stuck on, Next). Use his answers to the session's questions, but only after confirming his understanding is correct; if an answer is off, correct it with him first. Add your deeper explanation and analogies so the entry is useful to reread later.
 
 ## Ground rules
 
