@@ -1,0 +1,34 @@
+# ---- macOS ----
+.DS_Store
+
+# ---- IDEs ----
+.idea/
+*.iml
+.vscode/
+
+# ---- Secrets (never commit these) ----
+.env
+.env.*
+*.keystore
+*.jks
+local.properties
+google-services.json
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# ---- Android / Gradle ----
+.gradle/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
