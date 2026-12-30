@@ -1,1 +1,7 @@
+# Packages this service needs. The .venv folder isn't committed, so this list
+# lets anyone (a new laptop, CI, Docker) rebuild it with:
+#   python -m pip install -r requirements.txt
+
+# Web framework. Also installs Pydantic (validation) and Uvicorn (server).
+# The version is pinned so every install gets the same FastAPI release.
 fastapi[standard]==0.169.1
