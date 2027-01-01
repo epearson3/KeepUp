@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from models import Appointment, AppointmentCreate
 
 
@@ -9,7 +9,14 @@ next_id = 1
 
 @app.get("/appointments")
 def get_appointments() -> list[Appointment]:
-    return appointments
+    return sorted(appointments, key=lambda a: a.starts_at)  # sort by starts_at
+
+@app.get("/appointments/{appointment_id}")
+def get_an_appointment(appointment_id: int) -> Appointment:
+    for appointment in appointments:
+        if appointment.id == appointment_id:
+            return appointment
+    raise HTTPException(status_code=404, detail="Appointment not found")
 
 @app.post("/appointments", status_code=201)
 def create_appointment(appointment_create: AppointmentCreate) -> Appointment:

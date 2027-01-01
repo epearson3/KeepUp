@@ -104,3 +104,53 @@ def test_create_appointment_with_empty_title_returns_422():
     assert response.status_code == 422  # Unprocessable Entity
     data = response.json()
     assert "detail" in data  # FastAPI lists what was wrong under "detail"
+
+def test_create_one_early_appointment_and_one_late_appointment():
+    early_appointment_data = {
+        "title": "Early Appointment",
+        "starts_at": "2024-06-15T08:00:00",
+        "location": "Early Clinic",
+        "notes": "Early checkup"
+    }
+    late_appointment_data = {
+        "title": "Late Appointment",
+        "starts_at": "2024-06-15T18:00:00",
+        "location": "Late Clinic",
+        "notes": "Evening checkup"
+    }
+
+    response2 = client.post("/appointments", json=late_appointment_data)
+    assert response2.status_code == 201
+    response1 = client.post("/appointments", json=early_appointment_data)
+    assert response1.status_code == 201
+
+    response = client.get("/appointments")
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data) == 2
+    assert data[0]["title"] == early_appointment_data["title"]
+    assert data[1]["title"] == late_appointment_data["title"]
+
+def test_get_an_appointment_by_id():
+    appointment_data = {
+        "title": "Doctor's Appointment",
+        "starts_at": "2024-06-15T10:00:00",
+        "location": "Clinic",
+        "notes": "Bring medical records"
+    }
+    response = client.post("/appointments", json=appointment_data)
+    assert response.status_code == 201
+    appointment_id = response.json()["id"]
+
+    response = client.get(f"/appointments/{appointment_id}")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["id"] == appointment_id
+    assert data["title"] == appointment_data["title"]
+
+def test_get_an_appointment_by_id_not_found():
+    missing_id = 999
+    response = client.get(f"/appointments/{missing_id}")  # Non-existent ID
+    assert response.status_code == 404
+    data = response.json()
+    assert data["detail"] == "Appointment not found"
