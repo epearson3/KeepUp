@@ -1,0 +1,106 @@
+{
+  "title": "FastAPI, Pydantic & Virtual Environments",
+  "subtitle": "How a request reaches my code in the appointment service",
+  "stage": "KeepUp · Stage 1, Part 2",
+  "date": "2026-12-30",
+  "sections": [
+    {
+      "heading": "The request path",
+      "tag": "app → server → my function",
+      "cards": [
+        {
+          "type": "diagram",
+          "title": "How a POST /appointments request travels",
+          "analogy": "An office building: the front door lets visitors in, the front desk sends each one to the right office, and an intake form is checked before anyone is seen.",
+          "height": 3.0,
+          "nodes": [
+            {"id": "app", "label": "Android app", "sub": "Retrofit call", "x": 0.14, "y": 0.16, "w": 1.75, "role": "user"},
+            {"id": "uv", "label": "Uvicorn", "sub": "front door", "x": 0.47, "y": 0.16, "w": 1.6},
+            {"id": "fa", "label": "FastAPI", "sub": "front desk", "x": 0.82, "y": 0.16, "w": 1.6},
+            {"id": "py", "label": "Pydantic", "sub": "intake form", "x": 0.82, "y": 0.5, "w": 1.6, "role": "core"},
+            {"id": "fn", "label": "My endpoint", "sub": "function runs", "x": 0.82, "y": 0.85, "w": 1.75},
+            {"id": "err", "label": "422 response", "sub": "function never runs", "x": 0.42, "y": 0.85, "w": 2.2, "role": "error"}
+          ],
+          "edges": [
+            {"from": "app", "to": "uv", "label": "HTTP", "dy": 0.2},
+            {"from": "uv", "to": "fa", "label": "hands off", "dy": 0.2},
+            {"from": "fa", "to": "py", "label": "check JSON", "dx": -0.65, "dy": 0},
+            {"from": "py", "to": "fn", "label": "valid", "dx": -0.42, "dy": 0},
+            {"from": "py", "to": "err", "label": "invalid", "role": "error", "dx": -0.3, "dy": 0.12},
+            {"from": "err", "to": "app", "style": "dashed", "role": "error", "label": "error JSON", "dx": -0.45, "dy": 0}
+          ],
+          "caption": "The front door is **Uvicorn** (listens on port 8000), the front desk is **FastAPI** (matches `POST /appointments` to a function), and the intake form is **Pydantic** (checks the JSON body). Bad data never reaches my code."
+        },
+        {
+          "type": "pair",
+          "cards": [
+            {"type": "definition", "title": "Definition: FastAPI", "text": "A Python **web framework** that matches each HTTP request (method + path) to a Python function, then turns the function's return value into JSON. It also builds an interactive docs page at `/docs`."},
+            {"type": "definition", "title": "Definition: Pydantic", "text": "A library that describes the **shape of data as a class** and **checks real data against it at runtime**. Plain Python type hints are never enforced; Pydantic enforces them."}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Pydantic models in KeepUp",
+      "tag": "two models for one appointment",
+      "cards": [
+        {
+          "type": "code",
+          "lang": "Python",
+          "title": "models.py",
+          "code": "from datetime import datetime\nfrom pydantic import BaseModel, Field\n\nclass AppointmentCreate(BaseModel):  # what the app sends\n    title: str = Field(min_length=1)  # \"\" is rejected\n    starts_at: datetime               # text -> datetime\n    location: str = Field(min_length=1)\n    notes: str | None = None          # optional\n\nclass Appointment(AppointmentCreate):  # saved record\n    id: int                           # added by server",
+          "source": "backend/appointment-service/models.py",
+          "lines": "9–19 (comments shortened)"
+        },
+        {
+          "type": "connect",
+          "title": "Book definition ↔ my code",
+          "rows": [
+            ["Class (blueprint)", "`AppointmentCreate` describes what every appointment request must contain"],
+            ["Inheritance", "`Appointment(AppointmentCreate)` reuses all 4 fields and adds only `id`"],
+            ["Validation rule", "`Field(min_length=1)` turns an empty title into a 422 error"],
+            ["Optional value", "`notes: str | None = None` may be left out; it becomes `None`"],
+            ["Type conversion", "`starts_at: datetime` turns the text `\"2027-01-15T09:30\"` into a real `datetime`"]
+          ]
+        },
+        {
+          "type": "pair",
+          "cards": [
+            {"type": "analogy", "name": "A coat check", "text": "You hand over your coat with no number. The attendant stores it and gives you back a ticket number.", "mapping": [["Coat you hand over", "`AppointmentCreate`"], ["Ticket number", "`id`"], ["Coat + ticket", "`Appointment`"]]},
+            {"type": "notes", "title": "Why the server picks the id", "bullets": ["Two phones could pick the same id at once.", "Only the server sees every saved record, so it is the one place that can guarantee each id is unique."]}
+          ]
+        },
+        {
+          "type": "comparison",
+          "title": "Pydantic model vs. Kotlin data class (Part 3 preview)",
+          "columns": ["", "Pydantic `BaseModel`", "Kotlin `data class`"],
+          "rows": [
+            ["Checks data while running?", "Yes: bad input raises errors (FastAPI sends 422)", "No: types are checked only when compiling"],
+            ["Optional field", "`notes: str | None = None`", "`val notes: String? = null`"],
+            ["Can be inherited?", "Yes, like `Appointment`", "No: data classes are final"]
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Virtual environments",
+      "tag": "a toolbox per project",
+      "cards": [
+        {
+          "type": "pair",
+          "cards": [
+            {"type": "analogy", "name": "A toolbox per job", "text": "Each project gets its own toolbox, so swapping a tool in one box can't break the tools in another.", "mapping": [["The toolbox", "the `.venv` folder"], ["Packing list", "`requirements.txt`"]]},
+            {"type": "notes", "bullets": ["Activating mostly puts `.venv/bin` at the **front of PATH**, for that terminal only.", "`No module named 'fastapi'`? Check `which python` first.", "Commit the packing list, not the toolbox (like Gradle)."]}
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "Bash",
+          "title": "Terminal",
+          "code": "python3 -m venv .venv          # create the toolbox\nsource .venv/bin/activate      # use it in this tab\nwhich python                   # should end in .venv/bin/python\npip install -r requirements.txt  # rebuild from the list",
+          "callouts": ["`requirements.txt` pins `fastapi[standard]==0.169.1` so every install, including CI, gets the same version."]
+        }
+      ]
+    }
+  ]
+}

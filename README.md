@@ -30,6 +30,8 @@ KeepUp/
 ├── backend/        # Python services
 ├── gradle/, *.gradle.kts   # Android build files, created by Android Studio
 ├── docs/           # Roadmap, architecture, checklists, learning log
+├── study-sheets/   # Printable study cards (Word files built from specs/)
+├── tools/          # Study sheet builder
 ├── CLAUDE.md       # Rules for the AI tutor working in this repo
 └── README.md
 ```
