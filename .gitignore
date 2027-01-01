@@ -32,3 +32,11 @@ captures/
 .cxx/
 *.apk
 *.aab
+
+# ---- Study sheets (rebuilt from the JSON specs) ----
+study-sheets/*.docx
+study-sheets/.build/
+~$*.docx
+
+# ---- Claude Code personal settings ----
+.claude/settings.local.json

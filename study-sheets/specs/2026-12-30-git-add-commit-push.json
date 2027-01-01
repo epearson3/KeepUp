@@ -1,0 +1,120 @@
+{
+  "title": "Git: add, commit & push",
+  "subtitle": "How a change gets from my Mac to GitHub",
+  "stage": "KeepUp · Stage 1, Part 1",
+  "date": "2026-12-30",
+  "sections": [
+    {
+      "heading": "The big picture",
+      "tag": "box → shelf → warehouse",
+      "cards": [
+        {
+          "type": "diagram",
+          "title": "The path of a change",
+          "height": 1.5,
+          "nodes": [
+            {"id": "wd", "label": "Working directory", "sub": "files I edit", "x": 0.115, "y": 0.6, "w": 1.5, "role": "user"},
+            {"id": "st", "label": "Staging area", "sub": "the open box", "x": 0.372, "y": 0.6, "w": 1.4, "role": "core"},
+            {"id": "lr", "label": "Local repository", "sub": "my shelf", "x": 0.628, "y": 0.6, "w": 1.4},
+            {"id": "rm", "label": "Remote", "sub": "the warehouse", "x": 0.885, "y": 0.6, "w": 1.4}
+          ],
+          "edges": [
+            {"from": "wd", "to": "st", "label": "git add", "dy": 0.55},
+            {"from": "st", "to": "lr", "label": "git commit", "dy": 0.55},
+            {"from": "lr", "to": "rm", "label": "git push", "dy": 0.55}
+          ],
+          "caption": "The first three places are on my Mac. Only `git push` sends anything to GitHub."
+        },
+        {
+          "type": "analogy",
+          "name": "Packing and shipping a box",
+          "text": "Put items in a box, seal and label it, and set it on your shelf. Later, ship your sealed boxes to the warehouse.",
+          "mapping": [
+            ["Put items in the box", "`git add`: choose what goes in the next commit"],
+            ["Seal and label the box", "`git commit -m \"label\"`: save a snapshot on my Mac"],
+            ["Ship the sealed boxes", "`git push`: send my commits to GitHub"]
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "The three commands",
+      "tag": "what each one does and does not do",
+      "cards": [
+        {
+          "type": "pair",
+          "cards": [
+            {"type": "definition", "title": "Definition: git add", "text": "Copies a file's current changes into the **staging area**, which holds what the next commit will contain. It does **not** save a commit."},
+            {"type": "definition", "title": "Definition: git commit", "text": "Records the staged content as a **snapshot** with a message, in the **local repository**. It does **not** send anything to GitHub."}
+          ]
+        },
+        {
+          "type": "pair",
+          "cards": [
+            {"type": "definition", "title": "Definition: git push", "text": "Sends the current branch's new commits to the **remote** and updates the branch there. It does **not** send uncommitted changes."},
+            {"type": "notes", "title": "Staging: what to know", "bullets": ["`git add README.md` stages one file.", "`git add .` stages all changes in this folder and below, except ignored files.", "Edited a file after adding it? Add it again."]}
+          ]
+        },
+        {
+          "type": "comparison",
+          "title": "commit vs. push",
+          "columns": ["", "`git commit`", "`git push`"],
+          "rows": [
+            ["Where it goes", "Local repository, on my Mac", "Remote repository, on GitHub"],
+            ["Works offline?", "Yes", "No"],
+            ["If my Mac dies", "Unpushed commits are lost", "Pushed commits are safe on GitHub"],
+            ["Can CI see it?", "No", "Yes"]
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Git in KeepUp",
+      "tag": "real examples from this repo",
+      "cards": [
+        {
+          "type": "code",
+          "lang": "Bash",
+          "title": "git status --short, KeepUp on 2026-12-30",
+          "code": " M .gitignore\n M CLAUDE.md\n M README.md\n?? .claude/\n?? study-sheets/\n?? tools/",
+          "callouts": [
+            "**M** = modified: Git already tracks the file, and it changed.",
+            "**??** = untracked: new to Git, never added.",
+            "Left column = staged, right column = not staged. Here each M is on the right, so nothing is staged yet."
+          ]
+        },
+        {
+          "type": "connect",
+          "title": "Book definition ↔ my repo",
+          "rows": [
+            ["Commit", "`d21b5e4` \"Explain appointment models in comments\""],
+            ["Small, focused commit", "`69d6295` adds one line to `requirements.txt`"],
+            ["Branch", "`stage1-appointment-service` keeps my work off `main`"],
+            ["Remote", "`origin` is the nickname for KeepUp on GitHub"],
+            ["Upstream (the branch mine is linked to)", "`origin/stage1-appointment-service` is already set, so plain `git push` works"]
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Everyday routine",
+      "tag": "check, then commit, then push",
+      "cards": [
+        {
+          "type": "code",
+          "lang": "Bash",
+          "title": "example routine",
+          "code": "git status                     # what changed?\ngit add README.md .gitignore   # stage only these files\ngit diff --staged              # review what will be saved\ngit commit -m \"Update README and ignore rules\"\ngit push                       # send commits to GitHub",
+          "callouts": ["First push of a **new** branch: `git push -u origin <branch>`. The `-u` sets the upstream, so later `git push` is enough."]
+        },
+        {
+          "type": "pair",
+          "cards": [
+            {"type": "notes", "title": "Clear commit messages", "bullets": ["Start with a verb: \"Add appointment models\".", "Say what changed, not \"stuff\" or \"fixes\".", "One idea per commit."]},
+            {"type": "notes", "title": "Never commit secrets", "bullets": ["No passwords, keys, or real personal data.", "`.gitignore` skips `.env`, but not files Git already tracks.", "Deleting a secret later leaves it in history. If pushed, replace the secret."]}
+          ]
+        }
+      ]
+    }
+  ]
+}
