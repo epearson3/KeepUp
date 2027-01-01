@@ -28,3 +28,22 @@ One short entry per coding day, in my own words. This is for me, and it shows gr
   - **Appointment fields:** title, datetime, and location are required; notes are optional. Date and time are one `datetime` field, which makes sorting the home feed easier. The tradeoff is that all-day appointments have no natural time.
 - **Stuck on / questions:** `git config` failed before `git init` (fixed by running init first). Git defaulted to `master`; renamed to `main` and set `main` as my global default. Two-finger scrolling stopped working in Android Studio's terminal after I turned on Claude Code's no-flicker mode.
 - **Next:** Protect `main` with a ruleset (if not done yet). Create the venv for the appointment service, install FastAPI, and write the two Pydantic models.
+
+### 2026-12-30
+- **Worked on:** Stage 1 back end. Committed the two Pydantic models, then wrote `main.py` with `GET /appointments` and `POST /appointments`. Installed pytest and wrote 4 passing tests in `test_main.py`. Also had a printable study sheet made for `git add`, `commit`, and `push`.
+- **Learned:**
+  - **`main.py` (the front desk):** it holds the `FastAPI()` app object, the list of appointments, and the endpoints. The list is only in memory, so it empties whenever the server restarts, until the database in Stage 6.
+  - **Decorators:** the `@app.get("/appointments")` line above a function tells FastAPI to call it when that request comes in. It's the server-side partner of Retrofit's `@GET`.
+  - **GET vs. POST:** GET reads data; POST sends data to create something. A browser's address bar only sends GET, so I try POST from the `/docs` page.
+  - **Status codes:** 200 = OK, 201 = created, 422 = the client sent bad data, 500 = my code broke.
+  - **`model_dump()` and `**`:** `model_dump()` turns a Pydantic model into a dictionary, and `**` unpacks it into named arguments. That's how an `AppointmentCreate` plus an `id` becomes an `Appointment`.
+  - **An id counter (the deli ticket machine):** the number only goes up, so an id is never reused. `len(appointments) + 1` can repeat an id once appointments can be deleted.
+  - **Local vs. top-level variables:** a variable created inside a function is made fresh on every call, like installing a new ticket machine for each customer. The counter has to live outside the function to keep its value. `global next_id` goes on its own line, because it's a statement, not a value. `appointments.append()` doesn't need `global`, because it changes the list instead of reassigning the name.
+  - **Reading a traceback:** start at the bottom. The last line says what went wrong, and the lines above it say where. A `SyntaxError` stops the whole file from loading; an `AttributeError` only appears when that line runs. Kotlin's compiler would catch a wrong method name before the app ran, but Python doesn't, so tests matter even more.
+  - **pytest and `TestClient` (a pretend phone):** pytest finds files named `test_*.py` and functions starting with `test_`, like JUnit. `TestClient` sends requests to the app in memory, so the server doesn't need to be running.
+  - **`assert`:** means "this must be true". If it's false, the test stops there and fails, so any checks below it don't run.
+  - **Independent tests (a clean kitchen):** my first tests passed together, but two failed when run alone because they relied on data left by earlier tests. A fixture with `autouse=True` resets the list and counter before every test, like `@Before` in JUnit. It needs `import main`, because `from main import next_id` makes a separate name.
+  - **`requirements-dev.txt`:** keeps test tools out of the real server's install, like `testImplementation` in Gradle.
+  - **`AM` in `git status --short`:** I staged a file and then edited it. `git add` copies the file as it is at that moment, so I have to add it again or the commit gets the older version.
+- **Stuck on / questions:** Three bugs in the POST endpoint, all fixed: `.dump()` instead of `.model_dump()` (500 error), the counter inside the function (every id was 1), and `new_id = global next_id` (syntax error).
+- **Next:** Protect `main` with a ruleset (if not done yet). Finish Part 2 of the Stage 1 checklist: sort `GET /appointments` by date, add `GET /appointments/{id}` with a 404, test both, then open a pull request and merge. After that, start the Android appointment list screen in MVVM.
