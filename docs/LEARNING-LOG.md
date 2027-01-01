@@ -47,3 +47,17 @@ One short entry per coding day, in my own words. This is for me, and it shows gr
   - **`AM` in `git status --short`:** I staged a file and then edited it. `git add` copies the file as it is at that moment, so I have to add it again or the commit gets the older version.
 - **Stuck on / questions:** Three bugs in the POST endpoint, all fixed: `.dump()` instead of `.model_dump()` (500 error), the counter inside the function (every id was 1), and `new_id = global next_id` (syntax error).
 - **Next:** Protect `main` with a ruleset (if not done yet). Finish Part 2 of the Stage 1 checklist: sort `GET /appointments` by date, add `GET /appointments/{id}` with a 404, test both, then open a pull request and merge. After that, start the Android appointment list screen in MVVM.
+
+### 2026-12-31
+- **Worked on:** Stage 1, Part 3 (Android). Committed and pushed the empty Android Studio project on `stage1-appointment-list`. Wrote the first layer of the app, the `Appointment` data class in the `data` package, and fixed it over a few reviews until it matched the server.
+- **Learned:**
+  - **Commit the template first:** committing the empty project before adding features means my next diff shows only code I wrote. `app/` and `gradle/libs.versions.toml` were still untracked, so without them a clone of the repo couldn't build.
+  - **`libs.versions.toml` (the version catalog):** one list of library versions that the Gradle build files look up.
+  - **Building bottom to top:** Fragment → ViewModel → Repository → Retrofit → `Appointment`. I start with the data because every layer above passes `Appointment` objects around, and it depends on none of them.
+  - **Data class:** a Kotlin class that only holds data. It's the app's copy of the form the Python service fills out. It looks like the Pydantic model but doesn't check rules such as `min_length=1`; the server does that. `val` means a loaded appointment can't change underneath the screen.
+  - **The class is one side of a contract:** the names and types have to match the server's JSON. Kotlin's compiler can't see my Python code, so a mismatch only shows up when the app runs.
+  - **Matching types:** Python `int` → `Int`, `str` → `String`, `str | None` → `String?`. The `?` makes Kotlin force me to handle a missing value before I use it.
+  - **Dates in JSON:** JSON has no date type, so `starts_at` arrives as text. It's a `String` for now, and I'll convert it when I display it.
+  - **Check new imports:** autocomplete can pick a class with the right name from the wrong package. `org.w3c.dom.Text` is a piece of an XML document, not Kotlin's text type. Compose has its own `Text` too, in `androidx.compose.material3`.
+- **Stuck on / questions:** My first version had `id` as a `String`, `startTime` as a `Long`, and `notes` as never null. Then I used `Text` instead of `String` for `startsAt`. All fixed. `AM` showed up in `git status` again, so I had to re-add the file before committing.
+- **Next:** Write the Retrofit interface with `getAppointments()`: learn how Retrofit works, add the first libraries to `libs.versions.toml`, and connect the JSON name `starts_at` to `startsAt`. After that, allow plain HTTP for `10.0.2.2` in debug only and add the `INTERNET` permission.
